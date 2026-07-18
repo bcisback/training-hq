@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D131E">
+<title>Training HQ — M21</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D131E; --panel:#16202E; --panel2:#1D2A3B; --line:#2A3A50;
+    --amber:#F0A63C; --amber-deep:#C77F1B;
+    --text:#E9EEF5; --mut:#8CA0B8;
+    --go:#57C785; --warn:#E06A5A;
+    --disp:'Barlow Condensed',system-ui,sans-serif;
+    --body:'Barlow',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.45;padding-bottom:40px}
+  button,input,select,textarea{font-family:var(--body);font-size:16px;color:var(--text)}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+
+  /* ---------- Bib header ---------- */
+  .bib{margin:14px 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .bib-top{display:flex;align-items:stretch}
+  .bib-tag{background:var(--amber);color:#1A1206;font-family:var(--disp);font-weight:700;font-size:1.25rem;letter-spacing:.06em;display:flex;align-items:center;padding:0 14px}
+  .bib-mid{flex:1;padding:10px 14px 8px}
+  .bib-mid .who{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut)}
+  .bib-mid .app{font-family:var(--disp);font-weight:700;font-size:1.35rem;letter-spacing:.04em}
+  .bib-count{padding:6px 16px 6px 0;text-align:right;display:flex;flex-direction:column;justify-content:center}
+  .bib-count .num{font-family:var(--disp);font-weight:700;font-size:2.6rem;line-height:1;color:var(--amber)}
+  .bib-count .lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+  .bib-race{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;border-top:1px dashed var(--line);font-size:.74rem;color:var(--mut);letter-spacing:.05em}
+  .bib-race b{color:var(--text);font-weight:600}
+  .track{height:6px;background:var(--panel2);position:relative}
+  .track .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--amber-deep),var(--amber));border-radius:0 3px 3px 0}
+  .track .dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(240,166,60,.25)}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:999px;padding:9px 15px;font-weight:600;font-size:.86rem;cursor:pointer;min-height:40px}
+  .tab.on{background:var(--amber);border-color:var(--amber);color:#1A1206}
+
+  /* ---------- Cards & fields ---------- */
+  .wrap{padding:0 14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-family:var(--disp);font-weight:600;font-size:1.02rem;text-transform:uppercase;letter-spacing:.09em;color:var(--amber);margin-bottom:10px}
+  .hint{font-size:.78rem;color:var(--mut);margin-top:6px;line-height:1.5}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:5px}
+  input[type=number],input[type=date],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+  input[type=number]{font-family:var(--disp);font-weight:600;font-size:1.35rem;letter-spacing:.02em}
+  textarea{min-height:70px;resize:vertical;font-size:.95rem}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+
+  /* segmented + chips */
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:.82rem;font-weight:600;color:var(--mut);cursor:pointer;min-height:46px}
+  .seg button.on{background:var(--amber);border-color:var(--amber);color:#1A1206}
+  .emoji{display:flex;gap:6px}
+  .emoji button{flex:1;font-size:1.45rem;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 0;cursor:pointer;filter:grayscale(1);opacity:.55;min-height:48px}
+  .emoji button.on{filter:none;opacity:1;border-color:var(--amber);background:#241D10}
+  .slider-val{font-family:var(--disp);font-weight:700;font-size:1.5rem;color:var(--amber);min-width:44px;text-align:center}
+  .slider-row{display:flex;align-items:center;gap:10px}
+  input[type=range]{flex:1;accent-color:var(--amber);min-height:44px}
+
+  /* checklist */
+  .check{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;min-height:52px}
+  .check .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.85rem}
+  .check.on{border-color:rgba(87,199,133,.5)}
+  .check.on .box{background:var(--go);border-color:var(--go);color:#0A1A10}
+  .check .meta{flex:1}
+  .check .meta b{font-weight:600;font-size:.95rem}
+  .check .meta span{display:block;font-size:.74rem;color:var(--mut)}
+
+  /* water */
+  .water{display:flex;gap:8px;flex-wrap:wrap}
+  .water button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:pointer;font-size:.7rem;color:var(--mut)}
+  .water button.on{background:#1E3A54;border-color:#4A9EDD;color:#9CD0FF}
+
+  .btn{display:block;width:100%;background:var(--amber);color:#1A1206;border:none;border-radius:12px;padding:14px;font-weight:600;font-size:1rem;cursor:pointer;min-height:50px}
+  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .btn:active{transform:scale(.99)}
+
+  /* plan table */
+  .plan{width:100%;border-collapse:collapse;font-size:.8rem}
+  .plan td{padding:6px 4px;border-top:1px solid var(--line);color:var(--mut)}
+  .plan td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+  .plan td:last-child{text-align:right;font-family:var(--disp);font-weight:600;font-size:.95rem;color:var(--amber);white-space:nowrap}
+
+  /* history */
+  .hist{border-left:2px solid var(--line);margin-left:6px;padding-left:14px}
+  .hist .day{margin-bottom:14px;position:relative}
+  .hist .day:before{content:'';position:absolute;left:-20px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+  .hist .d{font-family:var(--disp);font-weight:600;font-size:.95rem;letter-spacing:.05em;text-transform:uppercase}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .chip{font-size:.72rem;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--mut)}
+  .chip.go{color:var(--go);border-color:rgba(87,199,133,.4)}
+  .chip.amber{color:var(--amber);border-color:rgba(240,166,60,.4)}
+
+  /* export */
+  .export-box{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,'Cascadia Mono',monospace;font-size:.74rem;line-height:1.55;min-height:300px;white-space:pre-wrap;color:#C7D3E2}
+  .weeknav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .weeknav button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;width:44px;height:44px;cursor:pointer;font-size:1.1rem;color:var(--text)}
+  .weeknav .wk{font-family:var(--disp);font-weight:600;font-size:1rem;letter-spacing:.05em}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--go);color:#0A1A10;font-weight:600;font-size:.86rem;padding:10px 20px;border-radius:999px;transition:transform .25s;z-index:50;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ====== RACE BIB HEADER ====== -->
+<header class="bib" aria-label="Race countdown">
+  <div class="bib-top">
+    <div class="bib-tag">M21</div>
+    <div class="bib-mid">
+      <div class="who">Braden · Sub-2:00 attempt</div>
+      <div class="app">TRAINING HQ</div>
+    </div>
+    <div class="bib-count">
+      <div class="num" id="daysNum">—</div>
+      <div class="lbl">days to MCG</div>
+    </div>
+  </div>
+  <div class="track" aria-hidden="true"><div class="fill" id="trackFill"></div><div class="dot" id="trackDot"></div></div>
+  <div class="bib-race"><span id="weekLabel">Week —</span><span><b>Oct 11 · 7:30 AM</b> · Nike Melbourne Half</span></div>
+</header>
+
+<!-- ====== TABS ====== -->
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab on" data-t="run" role="tab" aria-selected="true">☀️ Day</button>
+  <button class="tab" data-t="food" role="tab" aria-selected="false">🍳 Food</button>
+  <button class="tab" data-t="str" role="tab" aria-selected="false">💪 Strength</button>
+  <button class="tab" data-t="health" role="tab" aria-selected="false">📋 Health</button>
+  <button class="tab" data-t="hist" role="tab" aria-selected="false">📖 History</button>
+  <button class="tab" data-t="export" role="tab" aria-selected="false">📤 Export</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ====== RUN ====== -->
+<section id="tab-run">
+  <div class="card">
+    <h2>This week's plan</h2>
+    <table class="plan">
+      <tr><td>Tue · Aerobic Efficiency</td><td>35–40 min</td><td>≤150</td></tr>
+      <tr><td>Thu · Easy Recovery</td><td>30–35 min</td><td>≤148</td></tr>
+      <tr><td>Sat · Long Run</td><td>65–70 min</td><td>≤152</td></tr>
+      <tr><td>Sun · Active Recovery</td><td>20 min</td><td>≤140</td></tr>
+    </table>
+    <p class="hint">Phase 2 — Aerobic Push. HR is the coach, pace is the outcome.</p>
+  </div>
+
+  <div class="card">
+    <h2>Daily check</h2>
+    <div class="field"><label for="runDate">Date</label><input type="date" id="runDate"></div>
+    <div class="field"><label>Last night's sleep</label>
+      <div class="seg" id="daySleep">
+        <button data-v="Rough">Rough</button><button data-v="Broken">Broken</button><button data-v="Decent">Decent</button>
+      </div>
+    </div>
+    <div class="field"><label>Body check</label>
+      <div class="seg" id="dayBody">
+        <button data-v="Fresh">Fresh</button><button data-v="Normal">Normal</button><button data-v="Niggle">Niggle</button>
+      </div>
+    </div>
+    <div class="field"><label for="dayNotes">Notes for coach</label><textarea id="dayNotes" placeholder="Back tight, Tully up 3x, lollies worked on long run…"></textarea></div>
+    <button class="btn" id="saveDay">Save day</button>
+    <p class="hint">Run data (pace, HR, power, laps) comes straight from Strava — no need to log it here.</p>
+  </div>
+</section>
+
+<!-- ====== FOOD ====== -->
+<section id="tab-food" class="hidden">
+  <div class="card">
+    <h2>Today's meals</h2>
+    <div class="field"><label for="foodDate">Date</label><input type="date" id="foodDate"></div>
+    <div id="mealList"></div>
+    <p class="hint" id="proteinHint"></p>
+  </div>
+  <div class="card">
+    <h2>Water</h2>
+    <div class="water" id="waterDots"></div>
+    <p class="hint">Each dot = 0.5 L. Target 3 L — 4 L on run days.</p>
+  </div>
+  <div class="card">
+    <h2>Training day top-up</h2>
+    <div class="check" id="carbTop"><div class="box">✓</div><div class="meta"><b>Extra carbs at dinner</b><span>+150 g rice or potato on run days</span></div></div>
+    <div class="field" style="margin-top:10px"><label for="foodNotes">Food notes</label><textarea id="foodNotes" placeholder="Takeaway, late-night snacks, wins…"></textarea></div>
+    <button class="btn ghost" id="saveFood">Save food day</button>
+  </div>
+</section>
+
+<!-- ====== STRENGTH ====== -->
+<section id="tab-str" class="hidden">
+  <div class="card">
+    <h2>Daily mobility · 7 min</h2>
+    <div class="field"><label for="strDate">Date</label><input type="date" id="strDate"></div>
+    <div class="check" id="mobCheck"><div class="box">✓</div><div class="meta"><b>Morning routine done</b><span>Cat-cow · child's pose · glute bridges · dead bug · scap squeeze · hip flexor · deep squat</span></div></div>
+  </div>
+  <div class="card">
+    <h2>Strength sessions this week</h2>
+    <div class="check" id="sessA"><div class="box">A</div><div class="meta"><b>Session A — Lower & glutes</b><span>Bridges · calf raises · wall sit · reverse lunge · dead bug</span></div></div>
+    <div class="check" id="sessB"><div class="box">B</div><div class="meta"><b>Session B — Upper & core</b><span>Push ups · superman · plank · bird dog · scap squeeze</span></div></div>
+    <div class="field" style="margin-top:10px"><label for="strNotes">Notes</label><textarea id="strNotes" placeholder="Skipped B — Tully rough night…"></textarea></div>
+    <button class="btn ghost" id="saveStr">Save strength</button>
+  </div>
+</section>
+
+<!-- ====== HEALTH ====== -->
+<section id="tab-health" class="hidden">
+  <div class="card">
+    <h2>Weekly check-in · Sundays</h2>
+    <div class="field"><label for="hWeek">Week of (Monday)</label><input type="date" id="hWeek"></div>
+    <div class="row">
+      <div class="field"><label for="hWeight">Weight kg</label><input type="number" id="hWeight" inputmode="decimal" step="0.1" placeholder="139.0"></div>
+      <div class="field"><label for="hRhr">Resting HR</label><input type="number" id="hRhr" inputmode="numeric" placeholder="46"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="hHrv">HRV 7-day</label><input type="number" id="hHrv" inputmode="numeric" placeholder="89"></div>
+      <div class="field"><label for="hSleep">Sleep avg hrs</label><input type="number" id="hSleep" inputmode="decimal" step="0.5" placeholder="5"></div>
+    </div>
+    <div class="field"><label for="hEnergy">Energy this week</label>
+      <div class="slider-row"><input type="range" id="hEnergy" min="1" max="10" value="6"><div class="slider-val" id="hEnergyVal">6</div></div>
+    </div>
+    <div class="field"><label for="hBack">Back health</label>
+      <div class="slider-row"><input type="range" id="hBack" min="1" max="10" value="8"><div class="slider-val" id="hBackVal">8</div></div>
+    </div>
+    <div class="field"><label for="hTully">Tully's longest sleep stretch (hrs)</label><input type="number" id="hTully" inputmode="decimal" step="0.5" placeholder="3"></div>
+    <div class="field"><label for="hNotes">Notes</label><textarea id="hNotes" placeholder="Back to work week 2, feeling…"></textarea></div>
+    <button class="btn" id="saveHealth">Save check-in</button>
+  </div>
+</section>
+
+<!-- ====== HISTORY ====== -->
+<section id="tab-hist" class="hidden">
+  <div class="card">
+    <h2>Log</h2>
+    <div class="hist" id="histList"><p class="hint">Nothing logged yet. Your story starts with the next entry.</p></div>
+  </div>
+</section>
+
+<!-- ====== EXPORT ====== -->
+<section id="tab-export" class="hidden">
+  <div class="card">
+    <h2>Weekly coach export</h2>
+    <div class="weeknav">
+      <button id="wkPrev" aria-label="Previous week">←</button>
+      <div class="wk" id="wkLabel">—</div>
+      <button id="wkNext" aria-label="Next week">→</button>
+    </div>
+    <div class="export-box" id="exportBox">Select a week…</div>
+    <div style="height:10px"></div>
+    <button class="btn" id="copyExport">Copy export for Claude</button>
+    <p class="hint">Paste this into your coaching chat every Sunday. It covers runs, food, strength, sleep and weekly measurements in one message.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast">Saved ✓</div>
+
+<script>
+/* ================= STORAGE ADAPTER =================
+   Prefers window.storage (Claude artifact persistence).
+   Falls back to localStorage when saved as a standalone
+   file on Braden's phone. Memory-only as last resort.  */
+const KEY='thq-data';
+const store={
+  mode:(typeof window!=='undefined'&&window.storage)?'artifact':(function(){try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return 'local'}catch(e){return 'mem'}})(),
+  _mem:null,
+  async load(){
+    try{
+      if(this.mode==='artifact'){const r=await window.storage.get(KEY);return r?JSON.parse(r.value):null}
+      if(this.mode==='local'){const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}
+    }catch(e){/* first run: key missing */}
+    return this._mem;
+  },
+  async save(data){
+    this._mem=data;
+    try{
+      if(this.mode==='artifact'){await window.storage.set(KEY,JSON.stringify(data));return}
+      if(this.mode==='local'){localStorage.setItem(KEY,JSON.stringify(data));return}
+    }catch(e){console.error('save failed',e)}
+  }
+};
+
+let DB={days:{},weeks:{}};
+
+/* ================= DATES & PROGRAM ================= */
+const RACE=new Date(2026,9,11,7,30); // Oct 11 2026 7:30
+const W1MON=new Date(2026,5,1);      // Week 1 Monday = Jun 1 2026
+const fmt=d=>d.toISOString().slice(0,10);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const mondayOf=d=>{const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x};
+const weekNum=d=>Math.floor((mondayOf(d)-W1MON)/(7*864e5))+1;
+const phase=w=>w<=7?'Phase 1 · Survive & Build':w<=10?'Phase 2 · Aerobic Push':w<=13?'Phase 3 · Race Specific':w<=15?'Phase 4 · Taper':'Race Week';
+const niceDate=iso=>{const d=new Date(iso+'T00:00');return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
+
+/* ================= HEADER ================= */
+(function header(){
+  const now=today();
+  const days=Math.max(0,Math.ceil((RACE-now)/864e5));
+  document.getElementById('daysNum').textContent=days;
+  const w=weekNum(now);
+  document.getElementById('weekLabel').textContent=`Week ${w} · ${phase(w)}`;
+  const total=RACE-W1MON, done=Math.min(1,Math.max(0,(now-W1MON)/total));
+  document.getElementById('trackFill').style.width=(done*100)+'%';
+  document.getElementById('trackDot').style.left=(done*100)+'%';
+})();
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg||'Saved ✓';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1400)}
+function day(iso){if(!DB.days[iso])DB.days[iso]={};return DB.days[iso]}
+async function persist(){await store.save(DB)}
+
+/* ================= TABS ================= */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false')});
+  b.classList.add('on');b.setAttribute('aria-selected','true');
+  ['run','food','str','health','hist','export'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.t));
+  if(b.dataset.t==='hist')renderHist();
+  if(b.dataset.t==='export')renderExport();
+}));
+
+/* ================= DAY TAB ================= */
+$('runDate').value=fmt(today());
+$('runDate').addEventListener('change',loadDay);
+['daySleep','dayBody'].forEach(id=>$(id).addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}));
+
+function loadDay(){
+  const c=(DB.days[$('runDate').value]||{}).chk||{};
+  $('daySleep').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.sleep));
+  $('dayBody').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.body));
+  $('dayNotes').value=c.notes||'';
+}
+$('saveDay').addEventListener('click',async()=>{
+  day($('runDate').value).chk={
+    sleep:$('daySleep').querySelector('.on')?.dataset.v||null,
+    body:$('dayBody').querySelector('.on')?.dataset.v||null,
+    notes:$('dayNotes').value.trim()
+  };
+  await persist();toast('Day saved ✓');
+});
+
+/* ================= FOOD TAB ================= */
+const MEALS=[
+  {n:'Breakfast burrito',s:'~570 kcal · 38 g protein'},
+  {n:'Tuna ramen',s:'~600 kcal · 45 g protein'},
+  {n:'Mince stir-fry',s:'~730 kcal · 52 g protein'},
+  {n:'Protein ice cream',s:'~280 kcal · 50 g protein'}
+];
+$('foodDate').value=fmt(today());
+(function buildMeals(){
+  $('mealList').innerHTML=MEALS.map((m,i)=>`<div class="check meal" data-i="${i}"><div class="box">✓</div><div class="meta"><b>${m.n}</b><span>${m.s}</span></div></div>`).join('');
+})();
+(function buildWater(){
+  $('waterDots').innerHTML=Array.from({length:8},(_,i)=>`<button data-i="${i}" aria-label="${(i+1)*0.5} litres">${(i+1)*0.5}</button>`).join('');
+})();
+function foodState(){const f=(DB.days[$('foodDate').value]||{}).food;return f||{meals:[false,false,false,false],water:0,carb:false,notes:''}}
+function loadFood(){
+  const f=foodState();
+  document.querySelectorAll('.meal').forEach((el,i)=>el.classList.toggle('on',!!f.meals[i]));
+  $('waterDots').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i<f.water));
+  $('carbTop').classList.toggle('on',!!f.carb);
+  $('foodNotes').value=f.notes||'';
+  updateProtein();
+}
+function updateProtein(){
+  const f=foodState();const g=[38,45,52,50].reduce((a,v,i)=>a+(f.meals[i]?v:0),0);
+  $('proteinHint').textContent=`Protein so far: ${g} g of 186 g target`;
+}
+$('foodDate').addEventListener('change',loadFood);
+$('mealList').addEventListener('click',async e=>{
+  const el=e.target.closest('.meal');if(!el)return;
+  const f=foodState();f.meals[+el.dataset.i]=!f.meals[+el.dataset.i];
+  day($('foodDate').value).food=f;el.classList.toggle('on');updateProtein();await persist();toast()});
+$('waterDots').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const f=foodState();const i=+b.dataset.i;
+  f.water=(f.water===i+1)?i:i+1; /* tap same dot to undo */
+  day($('foodDate').value).food=f;
+  $('waterDots').querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j<f.water));
+  await persist();toast(`${f.water*0.5} L ✓`)});
+$('carbTop').addEventListener('click',async()=>{
+  const f=foodState();f.carb=!f.carb;day($('foodDate').value).food=f;
+  $('carbTop').classList.toggle('on');await persist();toast()});
+$('saveFood').addEventListener('click',async()=>{
+  const f=foodState();f.notes=$('foodNotes').value.trim();
+  day($('foodDate').value).food=f;await persist();toast('Food day saved ✓')});
+
+/* ================= STRENGTH TAB ================= */
+$('strDate').value=fmt(today());
+function strState(){const s=(DB.days[$('strDate').value]||{}).str;return s||{mob:false,A:false,B:false,notes:''}}
+function loadStr(){
+  const s=strState();
+  $('mobCheck').classList.toggle('on',s.mob);
+  $('sessA').classList.toggle('on',s.A);
+  $('sessB').classList.toggle('on',s.B);
+  $('strNotes').value=s.notes||'';
+}
+$('strDate').addEventListener('change',loadStr);
+[['mobCheck','mob'],['sessA','A'],['sessB','B']].forEach(([id,k])=>{
+  $(id).addEventListener('click',async()=>{
+    const s=strState();s[k]=!s[k];day($('strDate').value).str=s;
+    $(id).classList.toggle('on');await persist();toast()});
+});
+$('saveStr').addEventListener('click',async()=>{
+  const s=strState();s.notes=$('strNotes').value.trim();
+  day($('strDate').value).str=s;await persist();toast('Strength saved ✓')});
+
+/* ================= HEALTH TAB ================= */
+$('hWeek').value=fmt(mondayOf(today()));
+['hEnergy','hBack'].forEach(id=>$(id).addEventListener('input',e=>$(id+'Val').textContent=e.target.value));
+function loadHealth(){
+  const h=DB.weeks[$('hWeek').value]||{};
+  $('hWeight').value=h.weight||'';$('hRhr').value=h.rhr||'';$('hHrv').value=h.hrv||'';
+  $('hSleep').value=h.sleep||'';$('hTully').value=h.tully||'';$('hNotes').value=h.notes||'';
+  $('hEnergy').value=h.energy||6;$('hEnergyVal').textContent=h.energy||6;
+  $('hBack').value=h.back||8;$('hBackVal').textContent=h.back||8;
+}
+$('hWeek').addEventListener('change',loadHealth);
+$('saveHealth').addEventListener('click',async()=>{
+  DB.weeks[fmt(mondayOf(new Date($('hWeek').value+'T00:00')))]={
+    weight:+$('hWeight').value||null,rhr:+$('hRhr').value||null,hrv:+$('hHrv').value||null,
+    sleep:+$('hSleep').value||null,energy:+$('hEnergy').value,back:+$('hBack').value,
+    tully:+$('hTully').value||null,notes:$('hNotes').value.trim()
+  };
+  await persist();toast('Check-in saved ✓')});
+
+/* ================= HISTORY ================= */
+function renderHist(){
+  const isos=Object.keys(DB.days).sort().reverse();
+  if(!isos.length){$('histList').innerHTML='<p class="hint">Nothing logged yet. Your story starts with the next entry.</p>';return}
+  $('histList').innerHTML=isos.map(iso=>{
+    const d=DB.days[iso];const c=[];
+    if(d.chk){if(d.chk.sleep)c.push(`<span class="chip amber">😴 ${d.chk.sleep}</span>`);if(d.chk.body)c.push(`<span class="chip ${d.chk.body==='Niggle'?'':'go'}">🩺 ${d.chk.body}</span>`)}
+    if(d.food){const m=d.food.meals.filter(Boolean).length;if(m)c.push(`<span class="chip go">🍳 ${m}/4 meals</span>`);if(d.food.water)c.push(`<span class="chip">💧 ${d.food.water*0.5} L</span>`)}
+    if(d.str){if(d.str.mob)c.push('<span class="chip go">🧘 mobility</span>');if(d.str.A)c.push('<span class="chip">💪 A</span>');if(d.str.B)c.push('<span class="chip">💪 B</span>')}
+    const notes=[d.chk?.notes,d.food?.notes,d.str?.notes].filter(Boolean).join(' · ');
+    return `<div class="day"><div class="d">${niceDate(iso)}</div><div class="chips">${c.join('')||'<span class="chip">—</span>'}</div>${notes?`<p class="hint">${notes}</p>`:''}</div>`;
+  }).join('');
+}
+
+/* ================= EXPORT ================= */
+let expMon=mondayOf(today());
+function renderExport(){
+  const mon=new Date(expMon), sun=new Date(mon);sun.setDate(sun.getDate()+6);
+  const w=weekNum(mon);
+  $('wkLabel').textContent=`Week ${w} · ${mon.toLocaleDateString('en-AU',{day:'numeric',month:'short'})} – ${sun.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}`;
+  const lines=[];
+  lines.push(`TRAINING HQ EXPORT — Week ${w} (${fmt(mon)} to ${fmt(sun)})`);
+  lines.push(`Race: Nike Melbourne Half · Oct 11 · ${Math.ceil((RACE-today())/864e5)} days out`);
+  lines.push('');
+  // Daily checks
+  lines.push('RUNS: pull from Strava (Braden\'s account is connected)');
+  lines.push('');
+  lines.push('DAILY CHECKS:');
+  let any=false, sleeps=[];
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const iso=fmt(d);const c=DB.days[iso]?.chk;
+    if(c&&(c.sleep||c.body||c.notes)){any=true;
+      lines.push(`- ${niceDate(iso)}: sleep ${c.sleep||'—'} · body ${c.body||'—'}${c.notes?' · "'+c.notes+'"':''}`);
+      if(c.sleep)sleeps.push(c.sleep)}}
+  if(!any)lines.push('- none logged');
+  lines.push('');
+  // Food
+  lines.push('FOOD:');
+  let mealsHit=0,mealsPoss=0,waterSum=0,waterDays=0,carbDays=0;const foodNotes=[];
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const f=DB.days[fmt(d)]?.food;
+    if(f){mealsHit+=f.meals.filter(Boolean).length;mealsPoss+=4;
+      if(f.water){waterSum+=f.water*0.5;waterDays++}
+      if(f.carb)carbDays++;
+      if(f.notes)foodNotes.push(f.notes)}}
+  lines.push(mealsPoss?`- Meals: ${mealsHit}/${mealsPoss} planned meals hit`:'- no days logged');
+  if(waterDays)lines.push(`- Water: avg ${(waterSum/waterDays).toFixed(1)} L across ${waterDays} logged days`);
+  if(carbDays)lines.push(`- Training-day carb top-up: ${carbDays} days`);
+  foodNotes.forEach(n=>lines.push(`- Note: ${n}`));
+  lines.push('');
+  // Strength
+  lines.push('STRENGTH:');
+  let A=false,B=false,mob=0;const strNotes=[];
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const s=DB.days[fmt(d)]?.str;
+    if(s){A=A||s.A;B=B||s.B;if(s.mob)mob++;if(s.notes)strNotes.push(s.notes)}}
+  lines.push(`- Session A: ${A?'done':'not done'} · Session B: ${B?'done':'not done'} · Mobility: ${mob}/7 days`);
+  strNotes.forEach(n=>lines.push(`- Note: ${n}`));
+  lines.push('');
+  // Sleep
+  lines.push(`SLEEP (run-day ratings): ${sleeps.length?sleeps.join(', '):'not logged'}`);
+  lines.push('');
+  // Health
+  const h=DB.weeks[fmt(mon)];
+  lines.push('WEEKLY HEALTH CHECK-IN:');
+  if(h){lines.push(`- Weight ${h.weight??'—'} kg · RHR ${h.rhr??'—'} · HRV ${h.hrv??'—'} · Sleep avg ${h.sleep??'—'} h`);
+    lines.push(`- Energy ${h.energy}/10 · Back ${h.back}/10 · Tully longest stretch ${h.tully??'—'} h`);
+    if(h.notes)lines.push(`- Notes: ${h.notes}`)}
+  else lines.push('- not completed');
+  $('exportBox').textContent=lines.join('\n');
+}
+$('wkPrev').addEventListener('click',()=>{expMon.setDate(expMon.getDate()-7);renderExport()});
+$('wkNext').addEventListener('click',()=>{expMon.setDate(expMon.getDate()+7);renderExport()});
+$('copyExport').addEventListener('click',async()=>{
+  const txt=$('exportBox').textContent;
+  try{await navigator.clipboard.writeText(txt);toast('Copied — paste to Claude ✓')}
+  catch(e){const r=document.createRange();r.selectNodeContents($('exportBox'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Select & copy manually')}
+});
+
+/* ================= INIT ================= */
+(async function init(){
+  const saved=await store.load();
+  if(saved)DB=saved;
+  loadDay();loadFood();loadStr();loadHealth();
+})();
+</script>
+</body>
+</html>
